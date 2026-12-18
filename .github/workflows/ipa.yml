@@ -204,7 +204,19 @@ jobs:
             icon_arg="-k custom_icon.png"
           fi
           cyan -i youtube.ipa -o stage.ipa -uwef *.deb -n "${{ inputs.display_name }}" -b ${{ inputs.bundle_id }} $icon_arg
-          
+
+      - name: Install Theos
+        uses: Randomblock1/theos-action@v1
+        with:
+          theos-src: "https://github.com/theos/theos"
+          theos-sdks: "https://github.com/theos/sdks"
+          theos-sdks-branch: "master"
+
+      - name: Verify Theos toolchain
+        run: |
+          test -x "$THEOS/toolchain/linux/iphone/bin/clang"
+          test -n "$(find "$THEOS/sdks" -maxdepth 1 -type d -name 'iPhoneOS*.sdk' -print -quit)"
+
       - name: Check Mach-O header room (compact if needed)
         run: |
           python3 YouMod/tools/machohdr.py check \

@@ -209,7 +209,11 @@ jobs:
           THEOS: ${{ github.workspace }}/theos
         run: |
           git clone --recursive https://github.com/theos/theos.git "$THEOS"
-          git clone --recursive https://github.com/theos/sdks.git "$THEOS/sdks"
+          if [ ! -d "$THEOS/sdks" ]; then
+            git clone --recursive https://github.com/theos/sdks.git "$THEOS/sdks"
+          else
+            echo "Theos SDKs directory already exists; skipping clone."
+          fi
           echo "THEOS=$THEOS" >> "$GITHUB_ENV"
       - name: Check Mach-O header room (compact if needed)
         run: |
